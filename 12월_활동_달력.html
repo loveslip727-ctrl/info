@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>12월 활동 달력</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1d2433;--sub:#5b6577;--line:#dde2ee;--red:#d33;--blue:#2563eb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141c;--card:#1a2130;--tx:#eef1f7;--sub:#a3adc0;--line:#2c3547;--red:#ff7b7b;--blue:#7aa8ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141c;--card:#1a2130;--tx:#eef1f7;--sub:#a3adc0;--line:#2c3547;--red:#ff7b7b;--blue:#7aa8ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Noto Sans KR","Malgun Gothic",sans-serif;font-size:18px;line-height:1.45}
+.wrap{max-width:720px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:2px solid var(--c);border-radius:18px;padding:14px;margin-bottom:18px}
+.card h1{font-size:24px;margin:0 0 2px;color:var(--c)}
+.sub{color:var(--sub);font-size:16px;margin:0 0 10px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.dow{font-weight:700;color:var(--sub);padding:3px 0}
+.dow:first-child,.sun{color:var(--red)}
+.dow:nth-child(7),.sat{color:var(--blue)}
+.d{min-height:60px;border-radius:10px;padding:5px 1px;font-size:19px}
+.d.on{background:var(--c);color:#fff;font-weight:800;box-shadow:0 0 0 3px var(--c),0 0 0 5px var(--card) inset}
+.d.on small{display:block;font-size:13px;font-weight:700}
+.banner{background:var(--c);color:#fff;font-weight:800;font-size:20px;text-align:center;border-radius:12px;padding:10px;margin-bottom:10px}.em .d.on{font-size:24px;animation:p 1.4s ease-in-out infinite}.em .d.on small{font-size:13px;line-height:1.25}.em .chip{font-size:20px;padding:8px 18px}@keyframes p{50%{transform:scale(1.07)}}@media (prefers-reduced-motion:reduce){.em .d.on{animation:none}}
+.vrow{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--line)}.vrow:first-of-type{border-top:0}.vt{min-width:64px;font-weight:800;color:var(--c)}.vn{font-weight:700}.vs{font-size:15px;color:var(--sub)}.note{background:var(--c);color:#fff;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-weight:700}
+.list{margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--c);color:#fff;border-radius:999px;padding:6px 14px;font-weight:700;font-size:17px}
+.btn{font-family:inherit;font-size:17px;font-weight:700;border:2px solid var(--c);color:var(--c);background:none;border-radius:12px;padding:8px 14px;margin-top:12px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const CALS=[
+{c:"#1f8a4c",title:"🌳 공원자연지킴이",sub:"12월 4일(금) 전원 활동",on:{4:"전원 활동"},
+ chips:[],say:"공원자연지킴이, 12월 4일 금요일은 전원 활동입니다."},
+{c:"#d9480f",title:"🌳 공원자연지킴이 오전조",sub:"12월 3일(목) 아래 오전조만 활동",on:{3:"아래 명시된 오전조만 활동"},
+ emph:"⭐ 12월 3일(목) 아래 오전조만 활동 ⭐",
+ chips:["구석말 오전","넙디 오전","달빛 오전","배곶 오전","별빛 오전","운남 오전"],
+ say:"공원자연지킴이, 12월 3일 목요일은 구석말 오전조, 넙디 오전조, 달빛 오전조, 배곶 오전조, 별빛 오전조, 운남 오전조만 활동합니다."},
+{c:"#1f6feb",title:"🌀 시니어바람개비보안관",sub:"12월 2일(수)·3일(목)·4일(금) 모두 전원 활동",on:{2:"전원 활동",3:"전원 활동",4:"전원 활동"},
+ chips:[],say:"시니어바람개비보안관, 12월 2일 수요일, 3일 목요일, 4일 금요일 모두 전원 활동입니다."}
+];
+function speak(s){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(s);u.lang="ko-KR";u.rate=.9;
+ const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith("ko"));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function build(k){
+ const o=CALS[k];
+ let h=["일","월","화","수","목","금","토"].map(x=>`<div class="dow">${x}</div>`).join("");
+ for(let i=0;i<2;i++)h+="<div></div>"; // 2026-12-01 = 화요일
+ for(let n=1;n<=31;n++){
+  const w=(2+n-1)%7,cl=["d"];
+  if(w==0)cl.push("sun");if(w==6)cl.push("sat");
+  if(o.on[n])cl.push("on");
+  h+=`<div class="${cl.join(" ")}">${n}${o.on[n]?`<small>${o.on[n]}</small>`:""}</div>`;
+ }
+ return `<div class="card${o.emph?" em":""}" style="--c:${o.c}"><h1>${o.title}</h1><p class="sub">2026년 12월 · ${o.sub}</p>
+ ${o.emph?`<div class="banner">${o.emph}</div>`:""}<div class="cal">${h}</div>
+ ${o.chips.length?`<div class="list">${o.chips.map(t=>`<span class="chip">${t}</span>`).join("")}</div>`:""}
+ <button class="btn" onclick="speak(CALS[${k}].say)">🔊 음성으로 듣기</button></div>`;
+}
+const VISIT=[["09:15","하늘도서관","배곶공원 오전·오후, 바람개비 영종 2"],["09:30","영종 1동행정복지센터","구석말·별빛·달빛 공원 오전·오후, 하늘체육공원 오전·오후, 바람개비 영종 1"],["10:00","운남공원","영종동A, 영종동B"],["10:30","넙디공원","바람개비 운서 B"],["11:00","영마루공원","운서 A"],["11:30","3.1절 기념비",""],["11:50","김숙자 어르신 집",""],["12:00","광명항 경로당",""]];
+function visitCard(){
+ return `<div class="card" style="--c:#6b46c1"><h1>🚗 12월 4일(금) 방문일정</h1><p class="sub">다음년도 신청서 작성을 위한 방문일정</p>
+ <div class="note">12월 4일(금) 공원자연지킴이 오전·오후 모두 한꺼번에 오시는 걸로 변경 · 시각은 변경가능</div>
+ <div class="note" style="background:#c2410c">✏️ 신청 시 검정색 볼펜 필히 지참</div>
+ ${VISIT.map(v=>`<div class="vrow"><div class="vt">${v[0]}</div><div><div class="vn">${v[1]}</div>${v[2]?`<div class="vs">${v[2]}</div>`:""}</div></div>`).join("")}
+ <button class="btn" onclick="speak(VISITSAY)">🔊 방문일정 듣기</button></div>`;
+}
+const VISITSAY="12월 4일 금요일 다음년도 신청서 작성을 위한 방문일정입니다. 공원자연지킴이는 오전 오후 모두 한꺼번에 오시는 걸로 변경되었고, 시각은 변경 가능합니다. 신청하실 때 검정색 볼펜을 꼭 지참해 주세요. "+VISIT.map(v=>v[0].replace(":","시 ")+"분, "+v[1]+(v[2]?". "+v[2]:"")+".").join(" ");
+document.getElementById("app").innerHTML=CALS.map((_,i)=>build(i)).join("")+visitCard();
+</script>
+</body>
+</html>
